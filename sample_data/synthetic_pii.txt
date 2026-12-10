@@ -1,0 +1,7 @@
+﻿SYNTHETIC TEST DOCUMENT — all values below are fictional and for project evaluation only.
+
+Name: Maria Example
+Email: maria@example.com
+Phone: 03001234567
+CNIC: 12345-1234567-1
+Date of Birth: 21/03/1999

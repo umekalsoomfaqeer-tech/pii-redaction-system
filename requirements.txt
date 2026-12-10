@@ -1,0 +1,7 @@
+﻿Flask
+presidio-analyzer
+presidio-anonymizer
+spacy
+PyMuPDF
+python-docx
+cryptography

@@ -64,6 +64,10 @@ db.sqlite3-journal
 
 # Flask stuff:
 instance/
+
+# Keep the private screenshot album and temporary rendering files out of Git.
+/is project ss.docx
+/docs/evidence/review_render/
 .webassets-cache
 
 # Scrapy stuff:

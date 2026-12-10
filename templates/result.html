@@ -1,0 +1,54 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7f5">
+  <title>Scan report | PII Shield</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body id="top">
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('index') }}" aria-label="PII Shield home"><span class="brand-mark" aria-hidden="true">◆</span><span class="brand-copy">PII Shield<small>DOCUMENT PRIVACY WORKSPACE</small></span></a>
+    <nav class="main-nav" aria-label="Main navigation"><a href="{{ url_for('index') }}#workflow">New scan</a><a href="{{ url_for('index') }}#history">Scan history</a></nav>
+    <a class="local-badge" href="{{ url_for('index') }}#privacy"><span class="status-dot"></span><span>Local processing</span><span class="nav-arrow">↗</span></a>
+  </header>
+  <main class="page result-page" id="main">
+    <div class="eyebrow"><span class="eyebrow-line"></span> SCAN REPORT <span class="report-separator">/</span> {{ file_type }}</div>
+    <div class="result-heading-row"><div><h1>Analysis complete.</h1><p class="intro">Review the category counts, then download and inspect your protected copy.</p></div><a class="secondary-button result-back" href="{{ url_for('index') }}">← Back to dashboard</a></div>
+    <div class="verified-banner" role="status"><span class="verify-icon" aria-hidden="true">✓</span><div><strong>{{ status }}</strong><small>The output was reopened and checked. The original document was not saved to scan history.</small></div><span class="verification-tag">CHECKED</span></div>
+    <section class="scan-scope" aria-label="Categories included in this scan">
+      <div class="scope-note"><span class="scope-result-icon" aria-hidden="true">✓</span><div><strong>{% if full_scope %}All five core categories were scanned{% else %}Selected categories only{% endif %}</strong><small>{% if full_scope %}The scan checked every core PII category.{% else %}Only the categories listed here were detected and redacted. Other types may still be present.{% endif %}{% if file_type in ["PDF", "DOCX"] %} Text embedded in pictures was not scanned; OCR is not included.{% endif %}{% if file_type == "DOCX" %} Text formatting inside paragraphs that contain redactions may be simplified.{% endif %}</small></div></div>
+      <div class="scope-result-chips">{% for category in selected_categories %}<span>{{ category }}</span>{% endfor %}</div>
+    </section>
+    <section class="result-summary" aria-label="Scan summary">
+      <div class="total-card"><span class="total-label">TOTAL FINDINGS</span><strong>{{ total }}</strong><small>across detected categories</small><div class="total-rule"></div><span class="result-filetype">{{ file_type }} DOCUMENT</span></div>
+      <div class="counts-card"><div class="counts-heading"><span class="step-label">CATEGORY BREAKDOWN</span><span>Click a row for method</span></div>
+        {% for category, count in counts.items() %}
+        <details class="result-count-row"><summary><span class="result-category-icon">{{ loop.index }}</span><span class="result-category">{{ category }}</span><strong>{{ count }}</strong><span class="expand-mark">+</span></summary>
+          <p>{% if category == 'Name' %}Contextual detection with Presidio and spaCy named entity recognition.{% elif category == 'Email address' %}Regex and Presidio email recognizers.{% elif category == 'Phone number' %}Presidio phone recognition and Pakistan mobile number patterns.{% elif category == 'CNIC' %}Pakistan CNIC regular-expression pattern.{% else %}Date pattern found near birth-related context such as “DOB”.{% endif %}</p>
+        </details>
+        {% endfor %}
+      </div>
+    </section>
+    {% if total == 0 %}<div class="alert alert-info"><span class="alert-icon" aria-hidden="true">i</span><div><strong>No supported PII was detected</strong><span>Detection can miss information. Review the document manually before sharing.</span></div></div>{% endif %}
+    <div class="result-actions">
+      <a class="primary-button download-button" href="{{ download_url }}"><span class="download-icon" aria-hidden="true">↓</span><span>Download protected {{ file_type }}</span></a>
+      {% if encrypted_download_url %}<a class="secondary-button encrypted-download" href="{{ encrypted_download_url }}">Download encrypted original <span>↓</span></a>{% endif %}
+      <a class="secondary-button" href="{{ url_for('index') }}#workflow">Scan another document <span>→</span></a>
+      <a class="text-link history-link" href="{{ url_for('index') }}#history">View scan history <span>↗</span></a>
+    </div>
+    {% if encrypted_download_url %}<div class="privacy-note result-note"><span class="privacy-icon" aria-hidden="true">!</span><span><strong>Keep the passphrase safe</strong><br>The encrypted original still contains all original information. Only share it with a trusted recipient who has the passphrase. Unlock it from the dashboard’s “Open a protected original” section.</span></div>{% endif %}
+    <div class="privacy-note result-note"><span class="privacy-icon" aria-hidden="true">✓</span><span><strong>Review before sharing</strong><br>Automated detection can miss names or dates that are ambiguous or formatted unusually.</span></div>
+  </main>
+  <footer class="site-footer">
+    <div class="footer-brand"><span class="brand-mark small-mark" aria-hidden="true">◆</span><span><strong>PII Shield</strong><small>Local document protection</small></span></div>
+    <span class="footer-note"><span class="status-dot"></span> Processing stays on this computer</span>
+    <nav class="footer-links" aria-label="Footer navigation"><a href="{{ url_for('index') }}#workflow">New scan</a><a href="{{ url_for('index') }}#history">History</a><a href="#top">Back to top ↑</a></nav>
+    <span class="footer-copy">Information Security Project</span>
+  </footer>
+</body>
+</html>
+
+
